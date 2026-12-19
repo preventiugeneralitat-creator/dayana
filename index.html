@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Carta para Dayana</title>
-  <!-- Librería jsPDF para generar el PDF de alta calidad -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * {
@@ -22,7 +21,6 @@
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    /* La imagen ocupa todo el espacio disponible respetando su proporción */
     #carta-img {
       max-width: 100vw;
       max-height: 100vh;
@@ -32,7 +30,6 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
 
-    /* Botón flotante de descarga */
     #btn-descargar {
       position: fixed;
       bottom: 24px;
@@ -55,10 +52,6 @@
       transform: translateY(-2px);
     }
 
-    #btn-descargar:active {
-      transform: translateY(0);
-    }
-
     #btn-descargar:disabled {
       background-color: #888;
       cursor: wait;
@@ -67,7 +60,7 @@
 </head>
 <body>
 
-  <img id="carta-img" src="dayana.jpg" alt="Carta para Dayana" crossorigin="anonymous">
+  <img id="carta-img" src="./dayana.jpg" alt="Carta para Dayana">
 
   <button id="btn-descargar" onclick="descargarPDF()">
     Descargar en PDF
@@ -77,36 +70,30 @@
     async function descargarPDF() {
       const btn = document.getElementById('btn-descargar');
       const img = document.getElementById('carta-img');
-      
+
       btn.disabled = true;
       btn.textContent = 'Generando PDF...';
 
       try {
         const { jsPDF } = window.jspdf;
 
-        // Crear un documento PDF tamaño DIN A4 vertical (210 x 297 mm)
         const pdf = new jsPDF({
           orientation: 'portrait',
           unit: 'mm',
           format: 'a4',
-          compress: false // Sin compresión extra para máxima calidad
+          compress: false
         });
 
-        // Cargar la imagen a su resolución real en un canvas para asegurar compatibilidad
         const canvas = document.createElement('canvas');
         canvas.width = img.naturalWidth;
         canvas.height = img.naturalHeight;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight);
 
-        // Convertir a DataURL JPEG con calidad máxima (1.0)
         const imgData = canvas.toDataURL('image/jpeg', 1.0);
 
-        // Medidas de la hoja A4 en milímetros
         const pdfWidth = 210;
         const pdfHeight = 297;
-
-        // Ajustar la imagen para llenar el A4 manteniendo su proporción exacta
         const imgRatio = img.naturalWidth / img.naturalHeight;
         const pdfRatio = pdfWidth / pdfHeight;
 
@@ -123,13 +110,12 @@
           offsetX = (pdfWidth - renderWidth) / 2;
         }
 
-        // Insertar la imagen en el PDF ('NONE' evita recompresión)
         pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'NONE');
         pdf.save('Carta_Dayana.pdf');
 
       } catch (error) {
         console.error('Error al generar el PDF:', error);
-        alert('No se pudo generar el PDF. Si abres este archivo directamente desde tu ordenador, asegúrate de subirlo a un servidor o usar Live Server para evitar bloqueos de seguridad del navegador.');
+        alert('Error al generar el PDF. Revisa que la imagen se haya cargado correctamente.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Descargar en PDF';
